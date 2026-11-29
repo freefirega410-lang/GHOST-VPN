@@ -115,8 +115,94 @@ Step-by-step guides for every device, with pictures, are on our website:
 
 ## 🌎 Translations
 
-The app is available in 30 languages. You can improve a language or add a new one by editing the JSON files in [assets/translations](assets/translations) or with the [Inlang online editor](https://fink.inlang.com/github.com/hiddify/hiddify-app).
+The app is available in 30 languages. You can improve a language or add a new one by editing the JSON files in [`assets/translations`](assets/translations) or with the [Inlang online editor](https://fink.inlang.com/github.com/hiddify/hiddify-app) [![Translate with Inlang](https://img.shields.io/badge/%20-%20-3ECF8E?logo=i18next&logoColor=white)](https://fink.inlang.com/github.com/hiddify/hiddify-app).
 
 ## ✏️ Acknowledgements
 
-This fork retains the upstream Hiddify acknowledgements and third-party notices. See the upstream [Hiddify app repository](https://github.com/hiddify/hiddify-app) and [LICENSE.md](LICENSE.md) for full details.
+We sincerely thank the contributors of these projects; their solid foundation and features made this app possible:
+
+- [sing-box](https://github.com/SagerNet/sing-box)
+- [Xray](https://github.com/XTLS/Xray-core)
+- [sing-box for Android](https://github.com/SagerNet/sing-box-for-android)
+- [sing-box for Apple](https://github.com/SagerNet/sing-box-for-apple)
+- [Clash](https://github.com/Dreamacro/clash)
+- [Clash Meta](https://github.com/MetaCubeX/Clash.Meta)
+- [FClash](https://github.com/Fclash/Fclash)
+- Our sing-box fork, [hiddify-sing-box](https://github.com/hiddify/hiddify-sing-box), with work from these projects ([full list](https://github.com/hiddify/hiddify-sing-box#credits)):
+  - [shtorm-7/sing-box-extended](https://github.com/shtorm-7/sing-box-extended) with [connect-ip-go](https://github.com/shtorm-7/connect-ip-go), [sing-dns](https://github.com/shtorm-7/sing-dns) and [dnscrypt](https://github.com/shtorm-7/dnscrypt): AmneziaWG, WARP, Mieru, XHTTP, SDNS, mKCP, Sudoku, Bond
+  - [Leadaxe/sing-box-lx](https://github.com/Leadaxe/sing-box-lx) and [utls-lx](https://github.com/Leadaxe/utls-lx)
+  - [reF1nd/sing-box](https://github.com/reF1nd/sing-box)
+  - [kyochikuto/sing-box-plus](https://github.com/kyochikuto/sing-box-plus): WARP scanner, TLS fragment
+  - [starifly/sing-vmess](https://github.com/starifly/sing-vmess): VLESS encryption
+  - [Diniboy1123/usque](https://github.com/Diniboy1123/usque) and [connect-ip-go](https://github.com/Diniboy1123/connect-ip-go): WARP MASQUE
+  - [amnezia-vpn/amneziawg-go](https://github.com/amnezia-vpn/amneziawg-go): AmneziaWG
+  - [WireGuard](https://git.zx2c4.com/wireguard-go)
+  - [refraction-networking/utls](https://github.com/refraction-networking/utls) and [metacubex/utls](https://github.com/metacubex/utls): uTLS
+  - [Psiphon-Labs/psiphon-tunnel-core](https://github.com/Psiphon-Labs/psiphon-tunnel-core) and [CluvexStudio/psiphon-tunnel-core](https://github.com/CluvexStudio/psiphon-tunnel-core): Psiphon
+  - [CluvexStudio/Aether](https://github.com/CluvexStudio/Aether): Psiphon protocol choices
+  - [patterniha/MITM-DomainFronting](https://github.com/patterniha/MITM-DomainFronting): CDN edge server names
+  - [dnstt](https://www.bamsoftware.com/software/dnstt/) and [net2share/vaydns](https://github.com/net2share/vaydns): DNSTT, VayDNS
+  - [masterking32/MasterDnsVPN](https://github.com/masterking32/MasterDnsVPN): MasterDNS
+  - [getlantern/soar](https://github.com/getlantern/soar): Soar
+  - [kianmhz/GooseRelayVPN](https://github.com/kianmhz/GooseRelayVPN): GooseRelay
+  - [enfein/mieru](https://github.com/enfein/mieru): Mieru
+  - [SUDOKU-ASCII/sudoku](https://github.com/SUDOKU-ASCII/sudoku): Sudoku
+  - [TrustTunnel](https://github.com/TrustTunnel/TrustTunnel) and [xchacha20-poly1305/sing-trusttunnel](https://github.com/xchacha20-poly1305/sing-trusttunnel): TrustTunnel
+  - [Tailscale](https://github.com/tailscale/tailscale)
+  - [cretz/bine](https://github.com/cretz/bine): Tor
+  - [xtaci/kcp-go](https://github.com/xtaci/kcp-go): mKCP
+  - [quic-go](https://github.com/quic-go/quic-go)
+  - [gVisor](https://github.com/google/gvisor)
+  - [Pion](https://github.com/pion) and [kulikov0/headless-client](https://github.com/kulikov0/headless-client): call tunnel
+  - [ameshkov/dnscrypt](https://github.com/ameshkov/dnscrypt): DNSCrypt
+  - [pires/go-proxyproto](https://github.com/pires/go-proxyproto): PROXY protocol
+  - [shadowsocks/simple-obfs](https://github.com/shadowsocks/simple-obfs): simple-obfs
+  - [miekg/dns](https://github.com/miekg/dns): DNS
+  - [GFW-knocker](https://github.com/GFW-knocker): WireGuard noise
+  - [patterniha/Xray-core](https://github.com/patterniha/xray-core): finalmask `merge`, `oob`
+  - [PoriyaVali/mirage](https://github.com/PoriyaVali/mirage): finalmask `mirage`
+- [Vazirmatn font by Saber Rastikerdar](https://github.com/rastikerdar/vazirmatn)
+- [Others](./pubspec.yaml)
+
+## 🎯 Donation and support
+
+The easiest way to support us is to give this repository a star (⭐) at the top of this page.
+
+<div align=center>
+<a href="https://next.ossinsight.io/widgets/official/analyze-repo-stars-history?repo_id=643504282" target="_blank" style="display: block" align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://next.ossinsight.io/widgets/official/analyze-repo-stars-history/thumbnail.png?repo_id=643504282&image_size=auto&color_scheme=dark" width="721" height="auto">
+    <img alt="Star History of hiddify/hiddify-app" src="https://next.ossinsight.io/widgets/official/analyze-repo-stars-history/thumbnail.png?repo_id=643504282&image_size=auto&color_scheme=light" width="721" height="auto">
+  </picture>
+</a>
+</div>
+
+We also need financial support for our services. All our work is voluntary, and every donation goes to the development of the project. See our [donation page](https://hiddify.com/donation-and-support/).
+
+## 👩‍🏫 Collaboration and contact
+
+Hiddify is a community-driven project. If you'd like to contribute, please read the [contribution guidelines](./CONTRIBUTING.md). We especially welcome help with **Flutter, Go, iOS development (Swift) and Android development (Kotlin)**.
+
+<div align=center>
+<br>
+
+[![Email](https://img.shields.io/badge/Email-contribute@hiddify.com-005FF9?style=flat-square&logo=mail.ru)](mailto:contribute@hiddify.com)
+[![Telegram Channel](https://img.shields.io/endpoint?label=Channel&style=flat-square&url=https%3A%2F%2Ftg.sumanjay.workers.dev%2Fhiddify&color=blue)](https://telegram.dog/hiddify)
+[![Telegram Group](https://img.shields.io/endpoint?color=neon&label=Support%20Group&style=flat-square&url=https%3A%2F%2Ftg.sumanjay.workers.dev%2Fhiddify_board)](https://telegram.dog/hiddify_board)
+[![YouTube](https://img.shields.io/badge/YouTube-@hiddify-FF0000?style=flat-square&logo=youtube)](https://www.youtube.com/@hiddify)
+[![X](https://img.shields.io/twitter/follow/hiddify_com?color=%231DA1F2&logo=x&logoColor=white&style=flat-square)](https://twitter.com/intent/follow?screen_name=hiddify_com)
+
+</div>
+
+<p align=center>
+We thank everyone who takes part in this project, here on GitHub and the many more outside it. It means a lot to us. ♥
+</p>
+
+<p align=center>
+<a href="https://github.com/hiddify/hiddify-app/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=hiddify/hiddify-app" alt="Contributors" />
+</a>
+</p>
+<p align=center>
+Made with <a target="_blank" href="https://contrib.rocks">Contrib.Rocks</a>
+</p>
