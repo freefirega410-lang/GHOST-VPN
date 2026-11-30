@@ -33,7 +33,7 @@ public final class ProfileParser {
 
         // Accept a newline-separated list of share links (one node per line).
         // libXray will validate and convert the complete text at connection time.
-        if (!value.startsWith("{") && (value.indexOf('\\n') >= 0 || value.indexOf('\\r') >= 0)) {
+        if (!value.startsWith("{") && (value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0)) {
             String[] lines = value.split("[\\r\\n]+");
             Result first = null;
             for (String line : lines) {
