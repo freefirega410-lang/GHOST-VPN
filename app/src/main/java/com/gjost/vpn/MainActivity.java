@@ -25,27 +25,27 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(12, 12, 16));
 
         TextView title = new TextView(this);
-        title.setText("GJOST-VPN");
+        title.setText("GHOST VPN");
         title.setTextColor(Color.rgb(255, 55, 75));
         title.setTextSize(30);
         title.setGravity(Gravity.CENTER);
         title.setLetterSpacing(0.08f);
 
         TextView status = new TextView(this);
-        status.setText("Welcome\nVPN engine setup in progress");
+        status.setText("VPN engine integration in progress");
         status.setTextColor(Color.WHITE);
         status.setTextSize(16);
         status.setGravity(Gravity.CENTER);
         status.setPadding(0, dp(24), 0, dp(24));
 
         TextView info = new TextView(this);
-        info.setText("This test build contains the new Android app shell.\nConnection will be enabled after Xray and SSH engines are integrated and tested.");
+        info.setText("Xray-core is being prepared for VLESS over WebSocket + TLS.\nThe app will only show CONNECTED after the tunnel and internet traffic are verified.");
         info.setTextColor(Color.LTGRAY);
         info.setTextSize(14);
         info.setGravity(Gravity.CENTER);
 
         Button button = new Button(this);
-        button.setText("ENGINE NOT READY");
+        button.setText("CONNECTION NOT READY");
         button.setEnabled(false);
         LinearLayout.LayoutParams buttonParams =
             new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
