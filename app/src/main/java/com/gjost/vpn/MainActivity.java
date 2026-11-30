@@ -186,7 +186,7 @@ public class MainActivity extends Activity {
         addGap(content, 14);
         LinearLayout serverCard = vertical();
         serverCard.addView(text("ACTIVE CONFIGURATION", 12, MUTED, true), match());
-        serverSummary = text("VLESS • No profile loaded", 15, Color.WHITE, true);
+        serverSummary = text("No profile loaded", 15, Color.WHITE, true);
         LinearLayout.LayoutParams summaryParams = match();
         summaryParams.topMargin = dp(9);
         serverCard.addView(serverSummary, summaryParams);
@@ -203,9 +203,9 @@ public class MainActivity extends Activity {
         addGap(content, 14);
         content.addView(text("PROTOCOL ENGINES", 12, MUTED, true), match());
         addGap(content, 8);
-        addProtocolCard("VLESS / Xray", "Available for current connection testing", true);
-        addProtocolCard("VMess • Trojan • Shadowsocks", "Planned Xray profile support — not enabled yet", false);
-        addProtocolCard("SSH • SSH-SSL • Payload", "Separate engine required — planned", false);
+        addProtocolCard("Xray protocols", "VLESS, VMess AEAD, Trojan, Shadowsocks, SOCKS, Hysteria2", true);
+        addProtocolCard("Custom Payload / HTTP Proxy", "Requires separate SSH / HTTP tunnel engine — not enabled yet", false);
+        addProtocolCard("SSH • SSH-SSL • Payload", "Requires dedicated tunnel engine — planned", false);
     }
 
     private void addProtocolCard(String name, String detail, boolean active) {
@@ -231,7 +231,7 @@ public class MainActivity extends Activity {
         addGap(content, 10);
         LinearLayout card = vertical();
         card.addView(text("VLESS • XRAY CORE", 16, Color.WHITE, true), match());
-        TextView hint = text("Paste a VLESS share link (vless://...). Your profile is stored encrypted on this device.", 12, MUTED, false);
+        TextView hint = text("Import Xray share links or Xray JSON. Supported: VLESS, VMess AEAD, Trojan, Shadowsocks, SOCKS and Hysteria2. SSH / Payload need a separate engine.", 12, MUTED, false);
         LinearLayout.LayoutParams hintParams = match();
         hintParams.topMargin = dp(8);
         card.addView(hint, hintParams);
@@ -250,13 +250,13 @@ public class MainActivity extends Activity {
         inputParams.topMargin = dp(14);
         card.addView(profileInput, inputParams);
 
-        feedback = text("Only VLESS is currently connected to the engine in this build.", 11, MUTED, false);
+        feedback = text("Xray share links and Xray JSON are parsed by libXray. SSH / SSL / Payload are not enabled yet.", 11, MUTED, false);
         LinearLayout.LayoutParams feedbackParams = match();
         feedbackParams.topMargin = dp(10);
         card.addView(feedback, feedbackParams);
 
         Button save = new Button(this);
-        save.setText("Save VLESS profile");
+        save.setText("Save profile");
         styleButton(save, true);
         LinearLayout.LayoutParams saveParams = match();
         saveParams.topMargin = dp(15);
@@ -347,7 +347,7 @@ public class MainActivity extends Activity {
             }
             ProfileParser.parse(saved);
             profileInput.setText(saved);
-            setFeedback("Saved VLESS profile loaded.", true);
+            setFeedback("Saved profile loaded.", true);
             refreshServerSummary();
         } catch (Exception e) {
             setFeedback("Could not load profile. It may have been cleared after reinstall.", false);
@@ -384,7 +384,7 @@ public class MainActivity extends Activity {
             pendingProfile = value;
             startActivityForResult(intent, EXPORT_REQUEST);
         } catch (Exception e) {
-            setFeedback("Enter a valid VLESS link before exporting.", false);
+            setFeedback("Enter a valid valid profile before exporting.", false);
         }
     }
 
@@ -394,13 +394,13 @@ public class MainActivity extends Activity {
             String value = profileInput != null && profileInput.getText() != null
                     ? profileInput.getText().toString().trim() : ProfileStore.load(this);
             if (value.isEmpty()) {
-                serverSummary.setText("VLESS • No profile loaded");
+                serverSummary.setText("No profile loaded");
                 return;
             }
             ProfileParser.Result parsed = ProfileParser.parse(value);
             serverSummary.setText(parsed.protocol + " • " + parsed.label + " • " + parsed.host + ":" + parsed.port);
         } catch (Exception e) {
-            serverSummary.setText("VLESS • Profile needs attention");
+            serverSummary.setText("Profile needs attention");
         }
     }
 
