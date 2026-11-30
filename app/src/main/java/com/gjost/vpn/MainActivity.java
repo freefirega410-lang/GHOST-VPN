@@ -436,14 +436,14 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode != RESULT_OK || data == null || data.getData() == null) {
-            if (requestCode == VPN_PERMISSION_REQUEST) showState("DISCONNECTED", "VPN permission was not granted");
+        if (requestCode == VPN_PERMISSION_REQUEST) {
+            if (resultCode == RESULT_OK) startVpnService(pendingProfile);
+            else showState("DISCONNECTED", "VPN permission was not granted");
             return;
         }
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
-        if (requestCode == VPN_PERMISSION_REQUEST) {
-            startVpnService(pendingProfile);
-        } else if (requestCode == IMPORT_REQUEST) {
+        if (requestCode == IMPORT_REQUEST) {
             try (InputStream input = getContentResolver().openInputStream(uri);
                  BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
                 StringBuilder value = new StringBuilder();
