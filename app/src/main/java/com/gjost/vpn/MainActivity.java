@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
         taglineParams.topMargin = dp(8);
         root.addView(tagline, taglineParams);
 
-        TextView status = text("ENGINE SETUP IN PROGRESS", 14, Color.rgb(255, 185, 80));
+        TextView status = text("PROFILE READY • VPN ENGINE NOT READY", 14, Color.rgb(255, 185, 80));
         status.setGravity(Gravity.CENTER);
         status.setTypeface(Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams statusParams = match();
@@ -104,16 +104,9 @@ public class MainActivity extends Activity {
         exportParams.topMargin = dp(10);
         root.addView(exportButton, exportParams);
 
-        Button connectButton = new Button(this);
-        connectButton.setText("CONNECT — NOT READY");
-        styleButton(connectButton, false);
-        connectButton.setEnabled(false);
-        connectButton.setAlpha(0.65f);
-        LinearLayout.LayoutParams connectParams = match();
-        connectParams.topMargin = dp(26);
-        root.addView(connectButton, connectParams);
-
-        TextView note = text("Connection is disabled until the Xray TUN bridge is implemented and tested. This app will not claim to be connected or show invented speeds.", 12, Color.LTGRAY);
+        // Do not display a non-functional Connect control. It will be added
+        // only after the Android TUN-to-Xray bridge is implemented and verified.
+        TextView note = text("VPN connection is not available in this build. The Xray engine is packaged, but the Android TUN bridge and traffic forwarding are not implemented yet. Your saved profile is not connected.", 12, Color.LTGRAY);
         note.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams noteParams = match();
         noteParams.topMargin = dp(12);
