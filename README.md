@@ -1,22 +1,24 @@
-# GJOST-VPN
+# GHOST VPN
 
 A new Android VPN application project.
 
 ## Current status
 
-- Android application shell and package structure created.
-- GitHub Actions workflow added to build a debug APK.
-- Android VPN service entry point declared.
-- Xray and standalone SSH engines are **not integrated yet**.
-- The connect action remains disabled until a real traffic-forwarding engine is implemented and tested. This avoids showing a false connected state or creating a tunnel that blocks internet access.
+- App branding corrected to **GHOST VPN**.
+- GitHub Actions now builds the official Android AAR from [XTLS/libXray](https://github.com/XTLS/libXray) and includes it as an app dependency.
+- Android VPN service is declared with foreground-service and notification permissions.
+- The VLESS profile supplied for development is VLESS over WebSocket + TLS (port 443, path `/vls`, Host `pub.emarocgenz.store`, ALPN `http/1.1`, fingerprint `chrome`).
+- The profile UUID is intentionally not stored in this public repository.
+- **The VPN data path is not yet implemented.** The app must not report a successful connection or display fabricated traffic speeds until Xray's TUN file descriptor, socket protection, lifecycle, and traffic verification are connected.
 
 ## Build
 
-Open the **Actions** tab in GitHub and run **GJOST-VPN Android APK**. When the workflow succeeds, download the `GJOST-VPN-debug` artifact.
+Open the **Actions** tab and run **GHOST VPN Android APK**. Download the `GHOST-VPN-debug` artifact only after the workflow completes successfully. A successful APK build alone does not mean the VPN tunnel is operational.
 
-## Planned implementation
+## Remaining engineering work
 
-1. Integrate Xray and validate VLESS traffic routing.
-2. Add independent SSH / SSH-over-TLS support.
-3. Add import, secure configuration storage, DNS handling, traffic stats, and connection diagnostics.
-4. Test on a physical Android device before enabling connection controls.
+1. Implement Xray share-link parsing and secure, private profile storage.
+2. Connect Android `VpnService.Builder.establish()` TUN descriptor to libXray's `runXray` configuration and register socket protection.
+3. Implement stop/restart lifecycle and verify DNS + HTTP traffic through the tunnel.
+4. Add an ongoing notification with measured download/upload rates and total bytes, plus a disconnect action.
+5. Test on a physical Android device before enabling the Connect button.
