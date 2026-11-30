@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
         root.addView(section);
 
         profileInput = new EditText(this);
-        profileInput.setHint("Paste VLESS / VMess / Trojan / Shadowsocks link");
+        profileInput.setHint("Paste your VLESS link (vless://...)");
         profileInput.setHintTextColor(Color.GRAY);
         profileInput.setTextColor(Color.WHITE);
         profileInput.setTextSize(13);
@@ -105,13 +105,13 @@ public class MainActivity extends Activity {
         editParams.topMargin = dp(12);
         root.addView(profileInput, editParams);
 
-        feedback = text("Import a server profile. Connection status is verified using a real HTTPS request.", 13, Color.LTGRAY);
+        feedback = text("VLESS only • Internet is checked through the VPN tunnel.", 13, Color.LTGRAY);
         LinearLayout.LayoutParams feedbackParams = match();
         feedbackParams.topMargin = dp(12);
         root.addView(feedback, feedbackParams);
 
         Button importButton = new Button(this);
-        importButton.setText("Import and save profile");
+        importButton.setText("Import and save VLESS");
         styleButton(importButton, true);
         LinearLayout.LayoutParams importParams = match();
         importParams.topMargin = dp(18);
