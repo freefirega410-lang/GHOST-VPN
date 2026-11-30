@@ -1,6 +1,9 @@
 package com.gjost.vpn;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.VpnService;
+import android.os.Build;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -14,6 +17,13 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
+    private static final int VPN_PERMISSION_REQUEST = 4102;
+    private EditText profileInput;
+    private TextView feedback;
+    private TextView status;
+    private Button connectButton;
+    private String pendingProfile = "";
+
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
@@ -59,7 +69,7 @@ public class MainActivity extends Activity {
         taglineParams.topMargin = dp(8);
         root.addView(tagline, taglineParams);
 
-        TextView status = text("PROFILE READY • VPN ENGINE NOT READY", 14, Color.rgb(255, 185, 80));
+        status = text("DISCONNECTED", 14, Color.rgb(255, 185, 80));
         status.setGravity(Gravity.CENTER);
         status.setTypeface(Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams statusParams = match();
@@ -71,21 +81,21 @@ public class MainActivity extends Activity {
         section.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(section);
 
-        EditText profile = new EditText(this);
-        profile.setHint("Paste VLESS / VMess / Trojan / Shadowsocks link");
-        profile.setHintTextColor(Color.GRAY);
-        profile.setTextColor(Color.WHITE);
-        profile.setTextSize(13);
-        profile.setGravity(Gravity.TOP | Gravity.START);
-        profile.setMinLines(4);
-        profile.setMaxLines(8);
-        profile.setPadding(dp(14), dp(12), dp(14), dp(12));
-        profile.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(205, 35, 55)));
+        profileInput = new EditText(this);
+        profileInput.setHint("Paste VLESS / VMess / Trojan / Shadowsocks link");
+        profileInput.setHintTextColor(Color.GRAY);
+        profileInput.setTextColor(Color.WHITE);
+        profileInput.setTextSize(13);
+        profileInput.setGravity(Gravity.TOP | Gravity.START);
+        profileInput.setMinLines(4);
+        profileInput.setMaxLines(8);
+        profileInput.setPadding(dp(14), dp(12), dp(14), dp(12));
+        profileInput.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(205, 35, 55)));
         LinearLayout.LayoutParams editParams = match();
         editParams.topMargin = dp(12);
-        root.addView(profile, editParams);
+        root.addView(profileInput, editParams);
 
-        TextView feedback = text("No profile imported yet. Your profile is encrypted on this device when saved.", 13, Color.LTGRAY);
+        feedback = text("Import a server profile. Connection status is verified using a real HTTPS request.", 13, Color.LTGRAY);
         LinearLayout.LayoutParams feedbackParams = match();
         feedbackParams.topMargin = dp(12);
         root.addView(feedback, feedbackParams);
@@ -97,28 +107,26 @@ public class MainActivity extends Activity {
         importParams.topMargin = dp(18);
         root.addView(importButton, importParams);
 
-        Button exportButton = new Button(this);
-        exportButton.setText("Load saved profile");
-        styleButton(exportButton, false);
-        LinearLayout.LayoutParams exportParams = match();
-        exportParams.topMargin = dp(10);
-        root.addView(exportButton, exportParams);
+        Button loadButton = new Button(this);
+        loadButton.setText("Load saved profile");
+        styleButton(loadButton, false);
+        LinearLayout.LayoutParams loadParams = match();
+        loadParams.topMargin = dp(10);
+        root.addView(loadButton, loadParams);
 
-        // Do not display a non-functional Connect control. It will be added
-        // only after the Android TUN-to-Xray bridge is implemented and verified.
-        TextView note = text("VPN connection is not available in this build. The Xray engine is packaged, but the Android TUN bridge and traffic forwarding are not implemented yet. Your saved profile is not connected.", 12, Color.LTGRAY);
-        note.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams noteParams = match();
-        noteParams.topMargin = dp(12);
-        root.addView(note, noteParams);
+        connectButton = new Button(this);
+        connectButton.setText("CONNECT");
+        styleButton(connectButton, true);
+        LinearLayout.LayoutParams connectParams = match();
+        connectParams.topMargin = dp(26);
+        root.addView(connectButton, connectParams);
 
         importButton.setOnClickListener(v -> {
             try {
-                String value = profile.getText().toString().trim();
+                String value = profileInput.getText().toString().trim();
                 ProfileParser.Result parsed = ProfileParser.parse(value);
                 ProfileStore.save(this, value);
-                feedback.setText("Saved securely: " + parsed.protocol + " • " + parsed.label
-                        + (parsed.host.isEmpty() ? "" : "\n" + parsed.host + ":" + parsed.port));
+                feedback.setText("Saved securely: " + parsed.protocol + " • " + parsed.label);
                 feedback.setTextColor(Color.rgb(130, 230, 160));
             } catch (Exception e) {
                 feedback.setText("Import failed: " + e.getMessage());
@@ -126,25 +134,94 @@ public class MainActivity extends Activity {
             }
         });
 
-        exportButton.setOnClickListener(v -> {
-            try {
-                String saved = ProfileStore.load(this);
-                if (saved.isEmpty()) {
-                    feedback.setText("No saved profile found.");
-                    feedback.setTextColor(Color.rgb(255, 185, 80));
-                } else {
-                    profile.setText(saved);
-                    ProfileParser.Result parsed = ProfileParser.parse(saved);
-                    feedback.setText("Loaded: " + parsed.protocol + " • " + parsed.label);
-                    feedback.setTextColor(Color.rgb(130, 230, 160));
-                }
-            } catch (Exception e) {
-                feedback.setText("Could not load profile. It may have been cleared after reinstalling or resetting device security.");
-                feedback.setTextColor(Color.rgb(255, 100, 110));
-            }
-        });
-
+        loadButton.setOnClickListener(v -> loadSavedProfile());
+        connectButton.setOnClickListener(v -> toggleConnection());
+        restoreRuntimeState();
         setContentView(scroll);
+    }
+
+    private void loadSavedProfile() {
+        try {
+            String saved = ProfileStore.load(this);
+            if (saved.isEmpty()) {
+                feedback.setText("No saved profile found.");
+                feedback.setTextColor(Color.rgb(255, 185, 80));
+            } else {
+                profileInput.setText(saved);
+                ProfileParser.Result parsed = ProfileParser.parse(saved);
+                feedback.setText("Loaded: " + parsed.protocol + " • " + parsed.label);
+                feedback.setTextColor(Color.rgb(130, 230, 160));
+            }
+        } catch (Exception e) {
+            feedback.setText("Could not load saved profile. It may have been cleared after reinstall.");
+            feedback.setTextColor(Color.rgb(255, 100, 110));
+        }
+    }
+
+    private void toggleConnection() {
+        String current = getSharedPreferences("ghost_runtime", MODE_PRIVATE).getString("state", "DISCONNECTED");
+        if ("CONNECTED".equals(current) || "CONNECTING".equals(current)) {
+            Intent stop = new Intent(this, GhostVpnService.class).setAction(GhostVpnService.ACTION_STOP);
+            startService(stop);
+            showState("DISCONNECTED", "Disconnecting…");
+            return;
+        }
+        try {
+            String value = profileInput.getText().toString().trim();
+            if (value.isEmpty()) value = ProfileStore.load(this);
+            ProfileParser.parse(value);
+            ProfileStore.save(this, value);
+            pendingProfile = value;
+            Intent permission = VpnService.prepare(this);
+            if (permission != null) startActivityForResult(permission, VPN_PERMISSION_REQUEST);
+            else startVpnService(value);
+        } catch (Exception e) {
+            feedback.setText("Cannot connect: " + e.getMessage());
+            feedback.setTextColor(Color.rgb(255, 100, 110));
+        }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == VPN_PERMISSION_REQUEST) {
+            if (resultCode == RESULT_OK) startVpnService(pendingProfile);
+            else showState("DISCONNECTED", "VPN permission was not granted");
+        }
+    }
+
+    private void startVpnService(String value) {
+        Intent start = new Intent(this, GhostVpnService.class)
+                .setAction(GhostVpnService.ACTION_START)
+                .putExtra(GhostVpnService.EXTRA_PROFILE, value);
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(start);
+        else startService(start);
+        showState("CONNECTING", "Requesting VPN connection…");
+    }
+
+    private void restoreRuntimeState() {
+        String savedState = getSharedPreferences("ghost_runtime", MODE_PRIVATE).getString("state", "DISCONNECTED");
+        String message = getSharedPreferences("ghost_runtime", MODE_PRIVATE).getString("message", "Disconnected");
+        showState(savedState, message);
+    }
+
+    private void showState(String state, String message) {
+        if (status == null) return;
+        status.setText(state + " • " + message);
+        status.setTextColor("CONNECTED".equals(state) ? Color.rgb(100, 220, 140)
+                : ("ERROR".equals(state) ? Color.rgb(255, 100, 110) : Color.rgb(255, 185, 80)));
+        if (connectButton != null) {
+            connectButton.setText(("CONNECTED".equals(state) || "CONNECTING".equals(state))
+                    ? "DISCONNECT" : "CONNECT");
+        }
+        if (feedback != null && ("ERROR".equals(state) || "CONNECTED".equals(state))) {
+            feedback.setText(message);
+            feedback.setTextColor("CONNECTED".equals(state) ? Color.rgb(130, 230, 160) : Color.rgb(255, 100, 110));
+        }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (status != null) restoreRuntimeState();
     }
 
     private LinearLayout.LayoutParams match() {
