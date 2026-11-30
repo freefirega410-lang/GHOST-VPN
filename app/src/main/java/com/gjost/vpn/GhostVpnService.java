@@ -107,6 +107,7 @@ public class GhostVpnService extends VpnService {
             config.put("env", new JSONObject().put("xray.tun.fd", Integer.toString(tun.getFd())));
             config.put("inbounds", new JSONArray().put(new JSONObject()
                     .put("tag", "ghost-tun")
+                    .put("port", 0)
                     .put("protocol", "tun")
                     .put("settings", new JSONObject()
                             .put("name", "ghost0")
