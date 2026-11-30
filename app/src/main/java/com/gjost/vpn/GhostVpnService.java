@@ -166,7 +166,7 @@ public class GhostVpnService extends VpnService {
         } catch (Exception error) {
             Log.e(TAG, "VPN startup failed", error);
             publish("ERROR", safeMessage(error));
-            stopTunnelInternal();
+            stopTunnelInternal(false);
         }
     }
 
@@ -260,10 +260,10 @@ public class GhostVpnService extends VpnService {
 
     private void stopTunnel() {
         stopping = true;
-        worker.execute(this::stopTunnelInternal);
+        worker.execute(() -> stopTunnelInternal(true));
     }
 
-    private void stopTunnelInternal() {
+    private void stopTunnelInternal(boolean reportDisconnected) {
         try {
             if (coreStarted) {
                 JSONObject request = new JSONObject().put("apiVersion", 3)
@@ -290,7 +290,7 @@ public class GhostVpnService extends VpnService {
         } catch (Exception e) {
             Log.w(TAG, "TUN close failed", e);
         }
-        publish("DISCONNECTED", "Disconnected");
+        if (reportDisconnected) publish("DISCONNECTED", "Disconnected");
         stopForeground(true);
         stopSelf();
     }
