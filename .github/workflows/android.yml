@@ -28,19 +28,26 @@ jobs:
           go-version: "1.27.3"
           cache: false
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # GitHub-hosted Ubuntu runners already include Android command-line tools.
+      # Do not use setup-android here: its default package list requests the
+      # obsolete SDK package named "tools", which currently makes the job fail.
       - name: Install Android SDK and NDK
+        shell: bash
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Build official libXray Android AAR
+        shell: bash
         run: |
           git clone --depth 1 https://github.com/XTLS/libXray.git "$RUNNER_TEMP/libXray"
           cd "$RUNNER_TEMP/libXray"
           python3 build/main.py android
+          test -f libXray.aar
           mkdir -p "$GITHUB_WORKSPACE/app/libs"
           cp libXray.aar "$GITHUB_WORKSPACE/app/libs/libXray.aar"
 
