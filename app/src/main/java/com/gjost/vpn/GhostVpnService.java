@@ -170,22 +170,22 @@ public class GhostVpnService extends VpnService {
 
             if (stopping) return;
 
-            // A probe timeout must not tear down a successfully started Xray/TUN session.
-            // Report core readiness separately from end-to-end internet verification.
-            boolean internetVerified = false;
-            publish("CONNECTING", "Xray is running; checking internet (optional)");
+            // Use the app's normal network stack. An unprotected app socket is
+            // captured by Android VPN and verifies TUN -> Xray -> internet.
+            publish("CONNECTING", "Xray is running; verifying traffic through VPN");
             try {
-                verifyXrayProxyTraffic();
-                internetVerified = true;
+                verifyVpnTraffic();
             } catch (Exception probeError) {
-                Log.w(TAG, "Internet verification failed; keeping VPN tunnel alive", probeError);
+                Log.w(TAG, "VPN traffic verification failed; tunnel remains available", probeError);
+                if (stopping) return;
+                String message = "Tunnel running, but VPN internet traffic is not verified";
+                publish("CONNECTING", message);
+                updateNotification(message, true);
+                return;
             }
             if (stopping) return;
 
-            currentStatus = "Connected";
-            String connectedMessage = internetVerified
-                    ? "Xray outbound verified • VPN active"
-                    : "Xray connected • Internet not verified; tunnel kept running";
+            String connectedMessage = "VPN traffic verified • Xray active";
             publish("CONNECTED", connectedMessage);
             updateNotification(connectedMessage, true);
         } catch (Exception error) {
@@ -207,20 +207,23 @@ public class GhostVpnService extends VpnService {
         return response;
     }
 
-    private void verifyXrayProxyTraffic() throws Exception {
+    private void verifyVpnTraffic() throws Exception {
         HttpURLConnection connection = null;
         try {
+            // No explicit proxy and no VpnService.protect(): Android must send
+            // this request through the VPN TUN interface being tested.
             URL url = new URL("https://www.cloudflare.com/cdn-cgi/trace");
-            connection = (HttpURLConnection) url.openConnection(
-                    new java.net.Proxy(java.net.Proxy.Type.SOCKS,
-                            new java.net.InetSocketAddress("127.0.0.1", 10808)));
-            connection.setConnectTimeout(12000);
-            connection.setReadTimeout(12000);
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(20000);
+            connection.setReadTimeout(20000);
+            connection.setInstanceFollowRedirects(false);
             connection.setUseCaches(false);
+            connection.setRequestMethod("GET");
             connection.setRequestProperty("Cache-Control", "no-cache");
+            connection.setRequestProperty("Connection", "close");
             int code = connection.getResponseCode();
-            if (code < 200 || code >= 400) {
-                throw new IllegalStateException("Xray proxy test returned HTTP " + code);
+            if (code < 200 || code >= 300) {
+                throw new IllegalStateException("VPN traffic test returned HTTP " + code);
             }
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
@@ -229,7 +232,7 @@ public class GhostVpnService extends VpnService {
                 while ((line = reader.readLine()) != null) {
                     if (line.startsWith("ip=")) { gotTrace = true; break; }
                 }
-                if (!gotTrace) throw new IllegalStateException("Xray proxy test returned no IP trace");
+                if (!gotTrace) throw new IllegalStateException("VPN traffic test returned no IP trace");
             }
         } finally {
             if (connection != null) connection.disconnect();
