@@ -157,13 +157,26 @@ public class GhostVpnService extends VpnService {
             }
             if (!running) throw new IllegalStateException("Xray did not enter the running state");
 
-            publish("CONNECTING", "Checking real internet traffic through VPN");
-            verifyTunnelTraffic();
+            if (stopping) return;
+
+            // A probe timeout must not tear down a successfully started Xray/TUN session.
+            // Report core readiness separately from end-to-end internet verification.
+            boolean internetVerified = false;
+            publish("CONNECTING", "Xray is running; checking internet (optional)");
+            try {
+                verifyTunnelTraffic();
+                internetVerified = true;
+            } catch (Exception probeError) {
+                Log.w(TAG, "Internet verification failed; keeping VPN tunnel alive", probeError);
+            }
             if (stopping) return;
 
             currentStatus = "Connected";
-            publish("CONNECTED", "VPN connected • Internet verified");
-            updateNotification("Connected • Internet verified", true);
+            String connectedMessage = internetVerified
+                    ? "VPN connected • Internet verified"
+                    : "Xray connected • Internet not verified; tunnel kept running";
+            publish("CONNECTED", connectedMessage);
+            updateNotification(connectedMessage, true);
         } catch (Exception error) {
             Log.e(TAG, "VPN startup failed", error);
             publish("ERROR", safeMessage(error));
