@@ -82,9 +82,7 @@ public class GhostVpnService extends VpnService {
                     .setMtu(1500)
                     .addAddress("10.77.0.2", 30)
                     .addRoute("0.0.0.0", 0)
-                    .addDnsServer("1.1.1.1")
-                    .addAddress("fd77:ghost::2", 126)
-                    .addRoute("::", 0);
+                    .addDnsServer("1.1.1.1");
             if (Build.VERSION.SDK_INT >= 29) builder.setMetered(false);
 
             tun = builder.establish();
