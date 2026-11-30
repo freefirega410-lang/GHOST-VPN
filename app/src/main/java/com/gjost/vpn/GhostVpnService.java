@@ -105,15 +105,26 @@ public class GhostVpnService extends VpnService {
             JSONObject config = new JSONObject();
             config.put("log", new JSONObject().put("loglevel", "warning"));
             config.put("env", new JSONObject().put("xray.tun.fd", Integer.toString(tun.getFd())));
-            config.put("inbounds", new JSONArray().put(new JSONObject()
-                    .put("tag", "ghost-tun")
-                    .put("port", 0)
-                    .put("protocol", "tun")
-                    .put("settings", new JSONObject()
-                            .put("name", "ghost0")
-                            .put("mtu", 1500)
-                            .put("gateway", new JSONArray().put("10.77.0.1/30"))
-                            .put("dns", new JSONArray().put("1.1.1.1")))));
+            config.put("inbounds", new JSONArray()
+                    .put(new JSONObject()
+                            .put("tag", "ghost-tun")
+                            .put("port", 0)
+                            .put("protocol", "tun")
+                            .put("settings", new JSONObject()
+                                    .put("name", "ghost0")
+                                    .put("mtu", 1500)
+                                    .put("gateway", new JSONArray().put("10.77.0.1/30"))
+                                    .put("dns", new JSONArray().put("1.1.1.1"))))
+                    // Local SOCKS probe: the Android VPN app's own sockets are
+                    // excluded from its VPN, so a direct HTTPS probe is misleading.
+                    .put(new JSONObject()
+                            .put("tag", "ghost-probe")
+                            .put("listen", "127.0.0.1")
+                            .put("port", 10808)
+                            .put("protocol", "socks")
+                            .put("settings", new JSONObject()
+                                    .put("auth", "noauth")
+                                    .put("udp", false)));
             config.put("outbounds", outbounds);
             config.put("dns", new JSONObject().put("servers",
                     new JSONArray().put("1.1.1.1").put("8.8.8.8")));
@@ -121,7 +132,7 @@ public class GhostVpnService extends VpnService {
                     .put("domainStrategy", "IPIfNonMatch")
                     .put("rules", new JSONArray().put(new JSONObject()
                             .put("type", "field")
-                            .put("inboundTag", new JSONArray().put("ghost-tun"))
+                            .put("inboundTag", new JSONArray().put("ghost-tun").put("ghost-probe"))
                             .put("outboundTag", proxyTag))));
             config.put("stats", new JSONObject());
             config.put("policy", new JSONObject().put("levels", new JSONObject()
@@ -164,7 +175,7 @@ public class GhostVpnService extends VpnService {
             boolean internetVerified = false;
             publish("CONNECTING", "Xray is running; checking internet (optional)");
             try {
-                verifyTunnelTraffic();
+                verifyXrayProxyTraffic();
                 internetVerified = true;
             } catch (Exception probeError) {
                 Log.w(TAG, "Internet verification failed; keeping VPN tunnel alive", probeError);
@@ -173,7 +184,7 @@ public class GhostVpnService extends VpnService {
 
             currentStatus = "Connected";
             String connectedMessage = internetVerified
-                    ? "VPN connected • Internet verified"
+                    ? "Xray outbound verified • VPN active"
                     : "Xray connected • Internet not verified; tunnel kept running";
             publish("CONNECTED", connectedMessage);
             updateNotification(connectedMessage, true);
@@ -196,18 +207,18 @@ public class GhostVpnService extends VpnService {
         return response;
     }
 
-    private void verifyTunnelTraffic() throws Exception {
+    private void verifyXrayProxyTraffic() throws Exception {
         HttpURLConnection connection = null;
         try {
             URL url = new URL("https://www.cloudflare.com/cdn-cgi/trace");
-            connection = (HttpURLConnection) url.openConnection();
+            connection = (HttpURLConnection) url.openConnection(\n                    new java.net.Proxy(java.net.Proxy.Type.SOCKS,\n                            new java.net.InetSocketAddress("127.0.0.1", 10808)));
             connection.setConnectTimeout(12000);
             connection.setReadTimeout(12000);
             connection.setUseCaches(false);
             connection.setRequestProperty("Cache-Control", "no-cache");
             int code = connection.getResponseCode();
             if (code < 200 || code >= 400) {
-                throw new IllegalStateException("VPN traffic test returned HTTP " + code);
+                throw new IllegalStateException("Xray proxy test returned HTTP " + code);
             }
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
@@ -216,7 +227,7 @@ public class GhostVpnService extends VpnService {
                 while ((line = reader.readLine()) != null) {
                     if (line.startsWith("ip=")) { gotTrace = true; break; }
                 }
-                if (!gotTrace) throw new IllegalStateException("VPN traffic test returned no IP trace");
+                if (!gotTrace) throw new IllegalStateException("Xray proxy test returned no IP trace");
             }
         } finally {
             if (connection != null) connection.disconnect();
