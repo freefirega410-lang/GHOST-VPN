@@ -2,6 +2,9 @@ package com.gjost.vpn;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
 import android.net.VpnService;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +26,13 @@ public class MainActivity extends Activity {
     private TextView status;
     private Button connectButton;
     private String pendingProfile = "";
+    private boolean receiverRegistered;
+    private final BroadcastReceiver statusReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (intent == null) return;
+            showState(intent.getStringExtra("state"), intent.getStringExtra("message"));
+        }
+    };
 
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -222,6 +232,20 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (status != null) restoreRuntimeState();
+        if (!receiverRegistered) {
+            IntentFilter filter = new IntentFilter(GhostVpnService.ACTION_STATUS);
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(statusReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(statusReceiver, filter);
+            receiverRegistered = true;
+        }
+    }
+
+    @Override protected void onPause() {
+        if (receiverRegistered) {
+            unregisterReceiver(statusReceiver);
+            receiverRegistered = false;
+        }
+        super.onPause();
     }
 
     private LinearLayout.LayoutParams match() {
