@@ -55,50 +55,6 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/app/libs"
           cp libXray.aar "$GITHUB_WORKSPACE/app/libs/libXray.aar"
 
-      - name: Inspect generated libXray Android bindings
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/libxray-api"
-          cd "$RUNNER_TEMP/libxray-api"
-          unzip -q "$GITHUB_WORKSPACE/app/libs/libXray.aar" classes.jar
-          echo "=== libXray classes ==="
-          jar tf classes.jar | grep '\\.class
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: GHOST-VPN-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error | sort
-          echo "=== public Android API signatures ==="
-          while IFS= read -r class_file; do
-            class_name="${class_file%.class}"
-            class_name="${class_name//\\//.}"
-            javap -classpath classes.jar -public "$class_name" 2>/dev/null || true
-          done < <(jar tf classes.jar | grep '\\.class
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: GHOST-VPN-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error | sort)
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
