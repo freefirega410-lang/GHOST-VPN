@@ -28,20 +28,14 @@ public final class ProfileParser {
             String scheme = uri.getScheme();
             if (scheme == null) throw new IllegalArgumentException("Unknown profile format");
             scheme = scheme.toLowerCase(Locale.ROOT);
-            if (!scheme.equals("vless") && !scheme.equals("vmess")
-                    && !scheme.equals("trojan") && !scheme.equals("ss"))
-                throw new IllegalArgumentException("Supported formats: VLESS, VMess, Trojan and Shadowsocks");
+            if (!scheme.equals("vless"))
+                throw new IllegalArgumentException("For this test build, please use a VLESS link only");
             String host = uri.getHost();
             int port = uri.getPort();
-            if (scheme.equals("vmess")) {
-                if (value.length() < 20) throw new IllegalArgumentException("Invalid VMess link");
-                return new Result("VMess", "VMess server", "", -1);
-            }
             if (host == null || host.trim().isEmpty() || port < 1 || port > 65535)
                 throw new IllegalArgumentException("The server address or port is invalid");
-            if ((scheme.equals("vless") || scheme.equals("trojan")) &&
-                    (uri.getUserInfo() == null || uri.getUserInfo().isEmpty()))
-                throw new IllegalArgumentException("The server credential is missing");
+            if (uri.getUserInfo() == null || uri.getUserInfo().isEmpty())
+                throw new IllegalArgumentException("The VLESS UUID is missing");
             String fragment = uri.getFragment();
             String label = fragment == null || fragment.trim().isEmpty()
                     ? scheme.toUpperCase(Locale.ROOT) + " server"
