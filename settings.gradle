@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "GJOST-VPN"
+rootProject.name = "GHOST-VPN"
 include(":app")
