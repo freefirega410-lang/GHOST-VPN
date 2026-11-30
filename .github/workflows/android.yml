@@ -5,6 +5,10 @@ on:
   push:
     branches: [ "main" ]
 
+concurrency:
+  group: ghost-vpn-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
