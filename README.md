@@ -1,24 +1,34 @@
 # GHOST VPN
 
-A new Android VPN application project.
+Android VPN client project. The project is being built in small, testable stages.
 
-## Current status
+## Implemented in the repository
 
-- App branding corrected to **GHOST VPN**.
-- GitHub Actions now builds the official Android AAR from [XTLS/libXray](https://github.com/XTLS/libXray) and includes it as an app dependency.
-- Android VPN service is declared with foreground-service and notification permissions.
-- The VLESS profile supplied for development is VLESS over WebSocket + TLS (port 443, path `/vls`, Host `pub.emarocgenz.store`, ALPN `http/1.1`, fingerprint `chrome`).
-- The profile UUID is intentionally not stored in this public repository.
-- **The VPN data path is not yet implemented.** The app must not report a successful connection or display fabricated traffic speeds until Xray's TUN file descriptor, socket protection, lifecycle, and traffic verification are connected.
+- GHOST VPN Android application shell with a dark/red interface.
+- Preliminary share-link envelope validation for VLESS, VMess, Trojan and Shadowsocks.
+- Local profile storage encrypted with AES-GCM using a non-exportable Android Keystore key.
+- The profile UUID / password is not hard-coded into the repository.
+- The Connect action remains disabled while the actual VPN data path is unfinished.
+
+## Not implemented yet (do not treat as a working VPN)
+
+- Calling libXray's share-link converter from Android and validating each imported node with the native parser.
+- Creating the Android TUN interface and passing its file descriptor into libXray.
+- Registering and testing Android socket protection and VPN-aware DNS with libXray.
+- Starting/stopping Xray with reliable lifecycle handling.
+- DNS, HTTP and real data-plane verification before showing Connected.
+- SSH / SSH-SSL / Payload / HTTP proxy engine. These are separate technologies and are not provided by Xray-core.
+- Live byte counters, download/upload rates and an ongoing notification with a disconnect action.
+- End-to-end tests on a physical Android device.
 
 ## Build
 
-Open the **Actions** tab and run **GHOST VPN Android APK**. Download the `GHOST-VPN-debug` artifact only after the workflow completes successfully. A successful APK build alone does not mean the VPN tunnel is operational.
+Open the Actions tab and run GHOST VPN Android APK. Download the GHOST-VPN-debug artifact only after the workflow completes successfully.
 
-## Remaining engineering work
+A successful APK build proves only that the Android package compiled. It does not prove that the VPN tunnel works or carries internet traffic.
 
-1. Implement Xray share-link parsing and secure, private profile storage.
-2. Connect Android `VpnService.Builder.establish()` TUN descriptor to libXray's `runXray` configuration and register socket protection.
-3. Implement stop/restart lifecycle and verify DNS + HTTP traffic through the tunnel.
-4. Add an ongoing notification with measured download/upload rates and total bytes, plus a disconnect action.
-5. Test on a physical Android device before enabling the Connect button.
+## Security notes
+
+- Do not commit real VLESS UUIDs, passwords, private keys or subscription URLs.
+- Imported profile text is stored encrypted locally by ProfileStore.
+- Do not enable the Connect button until the native engine, TUN forwarding, socket protection and real traffic checks are complete.
