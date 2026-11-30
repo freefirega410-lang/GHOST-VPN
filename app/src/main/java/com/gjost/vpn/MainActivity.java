@@ -204,8 +204,8 @@ public class MainActivity extends Activity {
         content.addView(text("PROTOCOL ENGINES", 12, MUTED, true), match());
         addGap(content, 8);
         addProtocolCard("Xray protocols", "VLESS, VMess AEAD, Trojan, Shadowsocks, SOCKS, Hysteria2", true);
-        addProtocolCard("Custom Payload / HTTP Proxy", "Requires separate SSH / HTTP tunnel engine — not enabled yet", false);
-        addProtocolCard("SSH • SSH-SSL • Payload", "Requires dedicated tunnel engine — planned", false);
+        addProtocolCard("SSH • SSH-SSL", "Requires a dedicated SSH transport engine — not enabled yet", false);
+        addProtocolCard("HTTP Proxy • Custom Payload", "Requires a dedicated HTTP injection / payload engine — not enabled yet", false);
     }
 
     private void addProtocolCard(String name, String detail, boolean active) {
@@ -230,14 +230,14 @@ public class MainActivity extends Activity {
         content.addView(text("CONFIGURATION MANAGER", 13, MUTED, true), match());
         addGap(content, 10);
         LinearLayout card = vertical();
-        card.addView(text("VLESS • XRAY CORE", 16, Color.WHITE, true), match());
+        card.addView(text("SERVER CONFIGURATION", 16, Color.WHITE, true), match());
         TextView hint = text("Import Xray share links or Xray JSON. Supported: VLESS, VMess AEAD, Trojan, Shadowsocks, SOCKS and Hysteria2. SSH / Payload need a separate engine.", 12, MUTED, false);
         LinearLayout.LayoutParams hintParams = match();
         hintParams.topMargin = dp(8);
         card.addView(hint, hintParams);
 
         profileInput = new EditText(this);
-        profileInput.setHint("vless://UUID@host:443?type=ws&security=tls...");
+        profileInput.setHint("Paste a VLESS / VMess / Trojan / SS / Hysteria2 link or Xray JSON...");
         profileInput.setHintTextColor(Color.GRAY);
         profileInput.setTextColor(Color.WHITE);
         profileInput.setTextSize(12);
