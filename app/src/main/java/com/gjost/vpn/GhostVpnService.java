@@ -71,8 +71,8 @@ public class GhostVpnService extends VpnService {
             ProfileParser.parse(profile);
 
             dialerController = new DialerController() {
-                @Override public boolean protectFd(int fd) {
-                    return GhostVpnService.this.protect(fd);
+                @Override public boolean protectFd(long fd) {
+                    return GhostVpnService.this.protect((int) fd);
                 }
             };
             LibXray.registerDialerController(dialerController);
