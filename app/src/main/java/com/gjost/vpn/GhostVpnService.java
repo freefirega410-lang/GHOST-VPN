@@ -211,7 +211,8 @@ public class GhostVpnService extends VpnService {
         HttpURLConnection connection = null;
         try {
             URL url = new URL("https://www.cloudflare.com/cdn-cgi/trace");
-            connection = (HttpURLConnection) url.openConnection(\n                    new java.net.Proxy(java.net.Proxy.Type.SOCKS,\n                            new java.net.InetSocketAddress("127.0.0.1", 10808)));
+            connection = (HttpURLConnection) url.openConnection(
+                    new java.net.Proxy(java.net.Proxy.Type.SOCKS,\n                            new java.net.InetSocketAddress("127.0.0.1", 10808)));
             connection.setConnectTimeout(12000);
             connection.setReadTimeout(12000);
             connection.setUseCaches(false);
