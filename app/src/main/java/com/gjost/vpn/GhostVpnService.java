@@ -124,7 +124,7 @@ public class GhostVpnService extends VpnService {
                             .put("protocol", "socks")
                             .put("settings", new JSONObject()
                                     .put("auth", "noauth")
-                                    .put("udp", false)));
+                                    .put("udp", false))));
             config.put("outbounds", outbounds);
             config.put("dns", new JSONObject().put("servers",
                     new JSONArray().put("1.1.1.1").put("8.8.8.8")));
