@@ -31,6 +31,20 @@ public final class ProfileParser {
         if (value.isEmpty() || value.length() > 65536)
             throw new IllegalArgumentException("The profile is empty or too large");
 
+        // Accept a newline-separated list of share links (one node per line).
+        // libXray will validate and convert the complete text at connection time.
+        if (!value.startsWith("{") && (value.indexOf('\\n') >= 0 || value.indexOf('\\r') >= 0)) {
+            String[] lines = value.split("[\\r\\n]+");
+            Result first = null;
+            for (String line : lines) {
+                if (line.trim().isEmpty()) continue;
+                Result parsed = parse(line.trim());
+                if (first == null) first = parsed;
+            }
+            if (first == null) throw new IllegalArgumentException("No server links were found");
+            return first;
+        }
+
         // libXray also accepts Xray JSON node documents.
         if (value.startsWith("{")) {
             try {
