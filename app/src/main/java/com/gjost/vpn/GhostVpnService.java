@@ -99,20 +99,29 @@ public class GhostVpnService extends VpnService {
             JSONObject proxy = outbounds.getJSONObject(0);
             String proxyTag = proxy.optString("tag", "ghost-proxy");
             proxy.put("tag", proxyTag);
-            // Android's system DNS packets enter the TUN too. Send port 53
-            // to Xray's DNS outbound instead of the VLESS WebSocket outbound;
-            // many VLESS-over-WS servers do not carry raw UDP DNS.
-            outbounds.put(new JSONObject()
+            // Android DNS packets enter the TUN as UDP/TCP port 53. A VLESS
+            // WebSocket server generally cannot carry raw UDP DNS, so rewrite
+            // these queries to TCP DNS and explicitly proxy that DNS outbound
+            // over the selected VLESS outbound. Without proxySettings, DNS
+            // can attempt to leave directly and fail on restricted networks.
+            JSONObject dnsOutbound = new JSONObject()
                     .put("tag", "ghost-dns")
                     .put("protocol", "dns")
-                    .put("settings", new JSONObject()));
+                    .put("settings", new JSONObject()
+                            .put("rewriteNetwork", "tcp")
+                            .put("rewriteAddress", "1.1.1.1")
+                            .put("rewritePort", 53))
+                    .put("proxySettings", new JSONObject()
+                            .put("tag", proxyTag)
+                            .put("transportLayer", true));
+            outbounds.put(dnsOutbound);
             outbounds.put(new JSONObject()
                     .put("tag", "ghost-direct")
                     .put("protocol", "freedom")
                     .put("settings", new JSONObject()));
 
             JSONObject config = new JSONObject();
-            config.put("log", new JSONObject().put("loglevel", "warning"));
+            config.put("log", new JSONObject().put("loglevel", "info"));
             config.put("env", new JSONObject().put("xray.tun.fd", Integer.toString(tun.getFd())));
             config.put("inbounds", new JSONArray()
                     .put(new JSONObject()
@@ -140,9 +149,6 @@ public class GhostVpnService extends VpnService {
             config.put("routing", new JSONObject()
                     .put("domainStrategy", "IPIfNonMatch")
                     .put("rules", new JSONArray()
-                            // Handle both UDP and TCP DNS before the catch-all
-                            // proxy rule. Xray's DNS outbound preserves the
-                            // original resolver address and transport.
                             .put(new JSONObject()
                                     .put("type", "field")
                                     .put("inboundTag", new JSONArray().put("ghost-tun"))
@@ -189,8 +195,6 @@ public class GhostVpnService extends VpnService {
 
             if (stopping) return;
 
-            // Use the app's normal network stack. An unprotected app socket is
-            // captured by Android VPN and verifies TUN -> Xray -> internet.
             publish("CONNECTING", "Xray is running; verifying traffic through VPN");
             try {
                 verifyVpnTraffic();
@@ -229,8 +233,6 @@ public class GhostVpnService extends VpnService {
     private void verifyVpnTraffic() throws Exception {
         HttpURLConnection connection = null;
         try {
-            // No explicit proxy and no VpnService.protect(): Android must send
-            // this request through the VPN TUN interface being tested.
             URL url = new URL("https://www.cloudflare.com/cdn-cgi/trace");
             connection = (HttpURLConnection) url.openConnection();
             connection.setConnectTimeout(20000);
@@ -261,7 +263,6 @@ public class GhostVpnService extends VpnService {
     private String safeMessage(Exception error) {
         String message = error.getMessage();
         if (message == null || message.trim().isEmpty()) return "VPN connection failed";
-        // Avoid echoing profile contents or credentials in status messages.
         return message.length() > 180 ? message.substring(0, 180) : message;
     }
 
@@ -346,7 +347,6 @@ public class GhostVpnService extends VpnService {
 
     @Override public void onDestroy() {
         stopping = true;
-        // Best-effort cleanup when Android destroys the service.
         if (coreStarted) {
             try {
                 JSONObject request = new JSONObject().put("apiVersion", 3)
