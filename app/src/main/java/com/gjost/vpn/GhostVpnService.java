@@ -16,6 +16,8 @@ import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
@@ -232,7 +234,8 @@ public class GhostVpnService extends VpnService {
         HttpURLConnection connection = null;
         try {
             URL url = new URL("https://www.cloudflare.com/cdn-cgi/trace");
-            connection = (HttpURLConnection) url.openConnection();
+            Proxy xrayProxy = new Proxy(Proxy.Type.SOCKS, new InetSocketAddress("127.0.0.1", 10808));
+            connection = (HttpURLConnection) url.openConnection(xrayProxy);
             connection.setConnectTimeout(20000);
             connection.setReadTimeout(20000);
             connection.setInstanceFollowRedirects(false);
