@@ -71,8 +71,9 @@ public class GhostVpnService extends VpnService {
             ProfileParser.parse(profile);
 
             dialerController = new DialerController() {
-                @Override public boolean protectFd(long fd) {
-                    return GhostVpnService.this.protect((int) fd);
+                // libXray's gomobile DialerController contract uses a 32-bit file descriptor.
+                @Override public boolean protectFd(int fd) {
+                    return GhostVpnService.this.protect(fd);
                 }
             };
             LibXray.registerDialerController(dialerController);
