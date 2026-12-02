@@ -99,21 +99,19 @@ public class GhostVpnService extends VpnService {
             JSONObject proxy = outbounds.getJSONObject(0);
             String proxyTag = proxy.optString("tag", "ghost-proxy");
             proxy.put("tag", proxyTag);
-            // Android DNS packets enter the TUN as UDP/TCP port 53. A VLESS
-            // WebSocket server generally cannot carry raw UDP DNS, so rewrite
-            // these queries to TCP DNS and explicitly proxy that DNS outbound
-            // over the selected VLESS outbound. Without proxySettings, DNS
-            // can attempt to leave directly and fail on restricted networks.
+            // Route DNS through the selected proxy using Xray's current
+            // transport-layer chaining field. outbound.proxySettings was
+            // removed from newer Xray cores; dialerProxy is its replacement.
             JSONObject dnsOutbound = new JSONObject()
                     .put("tag", "ghost-dns")
                     .put("protocol", "dns")
                     .put("settings", new JSONObject()
-                            .put("rewriteNetwork", "tcp")
-                            .put("rewriteAddress", "1.1.1.1")
-                            .put("rewritePort", 53))
-                    .put("proxySettings", new JSONObject()
-                            .put("tag", proxyTag)
-                            .put("transportLayer", true));
+                            .put("network", "tcp")
+                            .put("address", "1.1.1.1")
+                            .put("port", 53))
+                    .put("streamSettings", new JSONObject()
+                            .put("sockopt", new JSONObject()
+                                    .put("dialerProxy", proxyTag)));
             outbounds.put(dnsOutbound);
             outbounds.put(new JSONObject()
                     .put("tag", "ghost-direct")
