@@ -99,6 +99,13 @@ public class GhostVpnService extends VpnService {
             JSONObject proxy = outbounds.getJSONObject(0);
             String proxyTag = proxy.optString("tag", "ghost-proxy");
             proxy.put("tag", proxyTag);
+            // Android's system DNS packets enter the TUN too. Send port 53
+            // to Xray's DNS outbound instead of the VLESS WebSocket outbound;
+            // many VLESS-over-WS servers do not carry raw UDP DNS.
+            outbounds.put(new JSONObject()
+                    .put("tag", "ghost-dns")
+                    .put("protocol", "dns")
+                    .put("settings", new JSONObject()));
             outbounds.put(new JSONObject()
                     .put("tag", "ghost-direct")
                     .put("protocol", "freedom")
@@ -132,10 +139,20 @@ public class GhostVpnService extends VpnService {
                     new JSONArray().put("1.1.1.1").put("8.8.8.8")));
             config.put("routing", new JSONObject()
                     .put("domainStrategy", "IPIfNonMatch")
-                    .put("rules", new JSONArray().put(new JSONObject()
-                            .put("type", "field")
-                            .put("inboundTag", new JSONArray().put("ghost-tun").put("ghost-probe"))
-                            .put("outboundTag", proxyTag))));
+                    .put("rules", new JSONArray()
+                            // Handle both UDP and TCP DNS before the catch-all
+                            // proxy rule. Xray's DNS outbound preserves the
+                            // original resolver address and transport.
+                            .put(new JSONObject()
+                                    .put("type", "field")
+                                    .put("inboundTag", new JSONArray().put("ghost-tun"))
+                                    .put("network", "tcp,udp")
+                                    .put("port", "53")
+                                    .put("outboundTag", "ghost-dns"))
+                            .put(new JSONObject()
+                                    .put("type", "field")
+                                    .put("inboundTag", new JSONArray().put("ghost-tun").put("ghost-probe"))
+                                    .put("outboundTag", proxyTag))));
             config.put("stats", new JSONObject());
             config.put("policy", new JSONObject().put("levels", new JSONObject()
                     .put("0", new JSONObject()
