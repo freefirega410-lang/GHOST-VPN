@@ -133,9 +133,21 @@ public class MainActivity extends Activity {
         root.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        TextView footer = text("SECURE CONNECTION • YOUR NETWORK, YOUR CONTROL", 9, MUTED, true);
-        footer.setGravity(Gravity.CENTER);
-        root.addView(footer, match());
+        // Branded app signature only: visual footer; VPN engines and routing stay unchanged.
+        LinearLayout signature = new LinearLayout(this);
+        signature.setOrientation(LinearLayout.VERTICAL);
+        signature.setGravity(Gravity.CENTER);
+        signature.setPadding(dp(8), dp(8), dp(8), dp(5));
+        TextView signatureBrand = text("GHOST VPN", 12, RED, true);
+        signatureBrand.setGravity(Gravity.CENTER);
+        signatureBrand.setLetterSpacing(0.18f);
+        signature.addView(signatureBrand, match());
+        TextView signatureLine = text("SECURE • PRIVATE • YOUR NETWORK, YOUR CONTROL", 8, MUTED, true);
+        signatureLine.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams signatureLineParams = match();
+        signatureLineParams.topMargin = dp(3);
+        signature.addView(signatureLine, signatureLineParams);
+        root.addView(signature, match());
         setContentView(root);
 
         restoreRuntimeState();
