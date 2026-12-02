@@ -197,7 +197,7 @@ public class GhostVpnService extends VpnService {
             } catch (Exception probeError) {
                 Log.w(TAG, "VPN traffic verification failed; tunnel remains available", probeError);
                 if (stopping) return;
-                String message = "Tunnel running, but VPN internet traffic is not verified";
+                String message = "Traffic test failed: " + safeMessage(probeError);
                 publish("CONNECTING", message);
                 updateNotification(message, true);
                 return;
