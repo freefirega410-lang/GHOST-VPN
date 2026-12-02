@@ -108,9 +108,11 @@ public class GhostVpnService extends VpnService {
                     .put("tag", "ghost-dns")
                     .put("protocol", "dns")
                     .put("settings", new JSONObject()
-                            .put("network", "tcp")
-                            .put("address", "1.1.1.1")
-                            .put("port", 53))
+                            // DNS outbound uses rewrite* fields; network/address/port
+                            // are not recognized here and leave UDP DNS unchanged.
+                            .put("rewriteNetwork", "tcp")
+                            .put("rewriteAddress", "1.1.1.1")
+                            .put("rewritePort", 53)
                     .put("streamSettings", new JSONObject()
                             .put("sockopt", new JSONObject()
                                     .put("dialerProxy", proxyTag)));
