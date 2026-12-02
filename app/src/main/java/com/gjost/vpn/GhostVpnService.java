@@ -112,7 +112,7 @@ public class GhostVpnService extends VpnService {
                             // are not recognized here and leave UDP DNS unchanged.
                             .put("rewriteNetwork", "tcp")
                             .put("rewriteAddress", "1.1.1.1")
-                            .put("rewritePort", 53)
+                            .put("rewritePort", 53))
                     .put("streamSettings", new JSONObject()
                             .put("sockopt", new JSONObject()
                                     .put("dialerProxy", proxyTag)));
