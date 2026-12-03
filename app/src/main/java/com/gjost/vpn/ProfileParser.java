@@ -40,7 +40,7 @@ public final class ProfileParser {
         String[] lines = value.split("\\r\\n|\\n|\\r", -1);
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < lines.length; i++) {
-            if (i > 0) result.append('\\n');
+            if (i > 0) result.append('\n');
             String line = lines[i].trim();
             result.append(normalizeOneTlsSni(line));
         }
@@ -92,7 +92,7 @@ public final class ProfileParser {
 
         // Accept a newline-separated list of share links (one node per line).
         // libXray will validate and convert the complete text at connection time.
-        if (!value.startsWith("{") && (value.indexOf('\\n') >= 0 || value.indexOf('\\r') >= 0)) {
+        if (!value.startsWith("{") && (value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0)) {
             String[] lines = value.split("[\\r\\n]+");
             Result first = null;
             for (String line : lines) {
