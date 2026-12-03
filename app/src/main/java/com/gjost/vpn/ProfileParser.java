@@ -28,10 +28,10 @@ public final class ProfileParser {
     private ProfileParser() {}
 
     /**
-     * For VLESS over WebSocket + TLS using an IP as the dial address, the
-     * WebSocket Host is not automatically used as TLS SNI by libXray.
-     * When SNI is omitted, libXray defaults it to the remote address. For
-     * Cloudflare-style IP + Host profiles, explicitly use the WS Host as SNI.
+     * For VLESS over WebSocket + TLS, the WebSocket Host is not guaranteed to
+     * become TLS SNI automatically. If a profile supplies a WS Host but omits
+     * SNI, explicitly copy that Host into SNI. This covers both domain and IP
+     * dial addresses, including Cloudflare fronted profiles.
      */
     public static String normalizeTlsSni(String raw) {
         if (raw == null) return null;
@@ -40,7 +40,7 @@ public final class ProfileParser {
         String[] lines = value.split("\\r\\n|\\n|\\r", -1);
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < lines.length; i++) {
-            if (i > 0) result.append('\n');
+            if (i > 0) result.append('\\n');
             String line = lines[i].trim();
             result.append(normalizeOneTlsSni(line));
         }
@@ -51,8 +51,7 @@ public final class ProfileParser {
         if (!value.startsWith("vless://")) return value;
         try {
             URI uri = new URI(value);
-            String serverHost = uri.getHost();
-            if (serverHost == null || !isIpAddress(serverHost)) return value;
+            if (uri.getHost() == null) return value;
             String query = uri.getRawQuery();
             if (query == null) return value;
             String host = null;
@@ -80,10 +79,6 @@ public final class ProfileParser {
         }
     }
 
-    private static boolean isIpAddress(String host) {
-        return host.indexOf(':') >= 0 || host.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}");
-    }
-
     private static String decodeQuery(String value) {
         try { return URLDecoder.decode(value, "UTF-8"); }
         catch (Exception ignored) { return value; }
@@ -97,7 +92,7 @@ public final class ProfileParser {
 
         // Accept a newline-separated list of share links (one node per line).
         // libXray will validate and convert the complete text at connection time.
-        if (!value.startsWith("{") && (value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0)) {
+        if (!value.startsWith("{") && (value.indexOf('\\n') >= 0 || value.indexOf('\\r') >= 0)) {
             String[] lines = value.split("[\\r\\n]+");
             Result first = null;
             for (String line : lines) {
