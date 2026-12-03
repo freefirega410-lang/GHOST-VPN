@@ -3,6 +3,8 @@ package com.gjost.vpn;
 import android.net.Uri;
 import org.json.JSONObject;
 import java.net.URI;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.util.Locale;
 
 /**
@@ -24,6 +26,68 @@ public final class ProfileParser {
     }
 
     private ProfileParser() {}
+
+    /**
+     * For VLESS over WebSocket + TLS using an IP as the dial address, the
+     * WebSocket Host is not automatically used as TLS SNI by libXray.
+     * When SNI is omitted, libXray defaults it to the remote address. For
+     * Cloudflare-style IP + Host profiles, explicitly use the WS Host as SNI.
+     */
+    public static String normalizeTlsSni(String raw) {
+        if (raw == null) return null;
+        String value = raw.trim();
+        if (value.isEmpty() || value.startsWith("{")) return value;
+        String[] lines = value.split("\\\\r\\\\n|\\\\n|\\\\r", -1);
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) result.append('\\n');
+            String line = lines[i].trim();
+            result.append(normalizeOneTlsSni(line));
+        }
+        return result.toString();
+    }
+
+    private static String normalizeOneTlsSni(String value) {
+        if (!value.startsWith("vless://")) return value;
+        try {
+            URI uri = new URI(value);
+            String serverHost = uri.getHost();
+            if (serverHost == null || !isIpAddress(serverHost)) return value;
+            String query = uri.getRawQuery();
+            if (query == null) return value;
+            String host = null;
+            String security = null;
+            String type = null;
+            boolean hasSni = false;
+            for (String item : query.split("&")) {
+                int equals = item.indexOf('=');
+                String key = decodeQuery(equals >= 0 ? item.substring(0, equals) : item);
+                String val = decodeQuery(equals >= 0 ? item.substring(equals + 1) : "");
+                if ("host".equalsIgnoreCase(key)) host = val;
+                else if ("security".equalsIgnoreCase(key)) security = val;
+                else if ("type".equalsIgnoreCase(key)) type = val;
+                else if ("sni".equalsIgnoreCase(key)) hasSni = true;
+            }
+            if (!"tls".equalsIgnoreCase(security) || !"ws".equalsIgnoreCase(type)
+                    || host == null || host.trim().isEmpty() || hasSni) return value;
+            int fragmentAt = value.indexOf('#');
+            String beforeFragment = fragmentAt >= 0 ? value.substring(0, fragmentAt) : value;
+            String fragment = fragmentAt >= 0 ? value.substring(fragmentAt) : "";
+            String separator = beforeFragment.indexOf('?') >= 0 ? "&" : "?";
+            return beforeFragment + separator + "sni=" + URLEncoder.encode(host, "UTF-8") + fragment;
+        } catch (Exception ignored) {
+            return value;
+        }
+    }
+
+    private static boolean isIpAddress(String host) {
+        return host.indexOf(':') >= 0 || host.matches("[0-9]{1,3}(\\\\.[0-9]{1,3}){3}");
+    }
+
+    private static String decodeQuery(String value) {
+        try { return URLDecoder.decode(value, "UTF-8"); }
+        catch (Exception ignored) { return value; }
+    }
 
     public static Result parse(String raw) {
         if (raw == null) throw new IllegalArgumentException("Paste a server profile first");
