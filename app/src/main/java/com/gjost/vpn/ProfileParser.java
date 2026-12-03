@@ -37,10 +37,10 @@ public final class ProfileParser {
         if (raw == null) return null;
         String value = raw.trim();
         if (value.isEmpty() || value.startsWith("{")) return value;
-        String[] lines = value.split("\\\\r\\\\n|\\\\n|\\\\r", -1);
+        String[] lines = value.split("\\r\\n|\\n|\\r", -1);
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < lines.length; i++) {
-            if (i > 0) result.append('\\n');
+            if (i > 0) result.append('\n');
             String line = lines[i].trim();
             result.append(normalizeOneTlsSni(line));
         }
@@ -81,7 +81,7 @@ public final class ProfileParser {
     }
 
     private static boolean isIpAddress(String host) {
-        return host.indexOf(':') >= 0 || host.matches("[0-9]{1,3}(\\\\.[0-9]{1,3}){3}");
+        return host.indexOf(':') >= 0 || host.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}");
     }
 
     private static String decodeQuery(String value) {
