@@ -70,7 +70,8 @@ public class GhostVpnService extends VpnService {
     private void startTunnel(String profile) {
         try {
             publish("CONNECTING", "Preparing Android VPN interface");
-            ProfileParser.parse(profile);
+            String normalizedProfile = ProfileParser.normalizeTlsSni(profile);
+            ProfileParser.parse(normalizedProfile);
 
             dialerController = new DialerController() {
                 // gomobile exposes Go's uintptr file descriptor as Java long.
@@ -94,7 +95,7 @@ public class GhostVpnService extends VpnService {
 
             publish("CONNECTING", "Converting server profile");
             JSONObject converted = invoke("convertShareLinksToXrayJson",
-                    new JSONObject().put("text", profile));
+                    new JSONObject().put("text", normalizedProfile));
             JSONArray outbounds = converted.getJSONObject("data").getJSONArray("outbounds");
             if (outbounds.length() == 0) throw new IllegalStateException("No valid Xray outbound was produced");
 
