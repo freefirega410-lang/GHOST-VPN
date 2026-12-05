@@ -234,34 +234,39 @@ public class GhostVpnService extends VpnService {
     }
 
     private void verifyVpnTraffic() throws Exception {
-        HttpURLConnection connection = null;
-        try {
-            URL url = new URL("https://www.cloudflare.com/cdn-cgi/trace");
-            Proxy xrayProxy = new Proxy(Proxy.Type.SOCKS, new InetSocketAddress("127.0.0.1", 10808));
-            connection = (HttpURLConnection) url.openConnection(xrayProxy);
-            connection.setConnectTimeout(20000);
-            connection.setReadTimeout(20000);
-            connection.setInstanceFollowRedirects(false);
-            connection.setUseCaches(false);
-            connection.setRequestMethod("GET");
-            connection.setRequestProperty("Cache-Control", "no-cache");
-            connection.setRequestProperty("Connection", "close");
-            int code = connection.getResponseCode();
-            if (code < 200 || code >= 300) {
-                throw new IllegalStateException("VPN traffic test returned HTTP " + code);
+        // A single diagnostic endpoint can be slow or filtered on some networks.
+        // Try independent HTTPS endpoints through the same local Xray SOCKS inbound.
+        String[] endpoints = {
+                "https://www.cloudflare.com/cdn-cgi/trace",
+                "https://www.google.com/generate_204"
+        };
+        Exception lastError = null;
+        for (String endpoint : endpoints) {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL(endpoint);
+                Proxy xrayProxy = new Proxy(Proxy.Type.SOCKS, new InetSocketAddress("127.0.0.1", 10808));
+                connection = (HttpURLConnection) url.openConnection(xrayProxy);
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setInstanceFollowRedirects(false);
+                connection.setUseCaches(false);
+                connection.setRequestMethod("GET");
+                connection.setRequestProperty("Cache-Control", "no-cache");
+                connection.setRequestProperty("Connection", "close");
+                int code = connection.getResponseCode();
+                if (code == 204 || (code >= 200 && code < 300)) return;
+                throw new IllegalStateException("VPN traffic test returned HTTP " + code
+                        + " from " + url.getHost());
+            } catch (Exception error) {
+                lastError = error;
+                Log.w(TAG, "Traffic probe failed for " + endpoint, error);
+            } finally {
+                if (connection != null) connection.disconnect();
             }
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
-                String line;
-                boolean gotTrace = false;
-                while ((line = reader.readLine()) != null) {
-                    if (line.startsWith("ip=")) { gotTrace = true; break; }
-                }
-                if (!gotTrace) throw new IllegalStateException("VPN traffic test returned no IP trace");
-            }
-        } finally {
-            if (connection != null) connection.disconnect();
         }
+        throw new IllegalStateException("Both VPN traffic checks failed: "
+                + safeMessage(lastError == null ? new Exception("No response") : lastError), lastError);
     }
 
     private String safeMessage(Exception error) {
