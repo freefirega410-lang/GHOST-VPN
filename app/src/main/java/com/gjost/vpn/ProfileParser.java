@@ -8,7 +8,7 @@ import java.net.URLEncoder;
 import java.util.Locale;
 
 /**
- * Lightweight profile envelope inspection. libXray's convertShareLinksToXrayJson
+ * Lightweight profile envelope inspection. Java newline and carriage-return literals are intentionally escaped. libXray's convertShareLinksToXrayJson
  * remains the authoritative validator for all Xray share links and JSON nodes.
  */
 public final class ProfileParser {
